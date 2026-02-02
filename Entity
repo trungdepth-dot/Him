@@ -1,0 +1,37 @@
+----------------------------------------------------------------
+-- LỚP BỌC RIÊNG CHO ENTITY HIM – CHỈ CHẶN ACHIEVEMENT CỦA NÓ
+----------------------------------------------------------------
+
+local oldRequire = require
+local oldNamecall
+oldNamecall = hookmetamethod(game, "__namecall", function(self, ...)
+    local method = getnamecallmethod():lower()
+
+    -- Nếu lệnh tới Badge/Achievement từ script Him → bỏ qua
+    if tostring(self):lower():find("badge")
+    or tostring(self):lower():find("achievement") then
+        return nil
+    end
+
+    return oldNamecall(self, ...)
+end)
+
+-- Ghi đè require trong phạm vi Him
+require = function(mod)
+    if tostring(mod):lower():find("achievement") then
+        return {
+            Unlock = function() end,
+            Award  = function() end,
+            Give   = function() end
+        }
+    end
+    return oldRequire(mod)
+end
+
+----------------------------------------------------------------
+-- CHẠY ENTITY HIM (GIỮ NGUYÊN CỦA BẠN)
+----------------------------------------------------------------
+loadstring(game:HttpGet("https://raw.githubusercontent.com/Junbbinopro/Him/refs/heads/main/Entity"))()
+
+-- Trả lại môi trường gốc để entity khác vẫn hoạt động
+require = oldRequire
